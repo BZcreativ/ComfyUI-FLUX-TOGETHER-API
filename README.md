@@ -1,91 +1,77 @@
-# ComfyUI Together.ai FLUX API Node
+# ComfyUI Together.ai FLUX API Nodes
 
-A custom node implementation for ComfyUI that integrates with Together.ai's FLUX image generation models. This project is inspired by and adapted from [ComfyUI-FLUX-BFL-API](https://github.com/gelasdev/ComfyUI-FLUX-BFL-API) to work with the Together.ai API.
+Custom nodes for ComfyUI integrating **Together.ai's FLUX image generation and editing models**, supporting both **new and legacy ComfyUI versions** (native V3 `comfy_api` + automatic V1 `NODE_CLASS_MAPPINGS` fallback) and **Together Python SDK v1.x, v2.x, and v3.x** (plus direct REST fallback).
 
 ## Features
 
-- Direct integration with Together.ai's FLUX models
-- Support for FLUX.1-schnell-Free model
-- Configurable parameters including steps, guidance scale, and dimensions
-- Negative prompt support
-- Error handling and retry mechanisms
-
-
+- **Modern FLUX Model Lineup** (verified against Together AI `/v1/models`):
+  - `black-forest-labs/FLUX.2-pro`
+  - `black-forest-labs/FLUX.2-dev`
+  - `black-forest-labs/FLUX.2-flex`
+  - `black-forest-labs/FLUX.2-max`
+  - `black-forest-labs/FLUX.1.1-pro`
+  - `black-forest-labs/FLUX.1-kontext-pro` & `black-forest-labs/FLUX.1-kontext-max`
+  - `RunDiffusion/Juggernaut-pro-flux` & `Rundiffusion/Juggernaut-Lightning-Flux`
+  - Custom model ID override for future Together AI models
+- **Image Editing & Multi-Reference Support**:
+  - Dedicated **Flux Kontext Edit (TOGETHER)** node and up to 4 optional reference images on **Flux 2 / Together Image (TOGETHER)**
+- **Backward Compatibility**:
+  - Works on both modern ComfyUI (V3 `comfy_entrypoint` / `io.ComfyNode`) and older ComfyUI (V1 `NODE_CLASS_MAPPINGS`)
+  - Preserves legacy node IDs (`FluxPro11_TOGETHER`, `FluxDev_TOGETHER`, `FluxPro_TOGETHER`) and input order so existing workflows keep loading cleanly
+  - Fixes legacy bugs (`safety_tolerance` int coercion, retired FLUX.1 serverless endpoints, `guidance` naming, retry handling, RGB conversion, and actionable error messages)
 
 ## Installation
 
-1. Clone this repository into your ComfyUI custom_nodes directory:
-```bash
-cd ComfyUI/custom_nodes
-git clone https://github.com/BZcreativ/ComfyUI-FLUX-TOGETHER-API.git
-```
+1. Clone into your ComfyUI `custom_nodes` directory:
+   ```bash
+   cd ComfyUI/custom_nodes
+   git clone https://github.com/BZcreativ/ComfyUI-FLUX-TOGETHER-API.git
+   ```
 
-2. Install the required dependencies:
-```bash
-pip install -r requirements.txt
-```
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+   Or for ComfyUI Windows Portable:
+   ```powershell
+   .\python_embeded\python.exe -m pip install -r ComfyUI\custom_nodes\ComfyUI-FLUX-TOGETHER-API\requirements.txt
+   ```
 
-OR From the Comfyui Folder
-```bash
- ./python_embeded\python.exe -m pip install -r ComfyUI\custom_nodes\ComfyUI-FLUX-TOGETHER-API\requirements.txt
-```
+## Configuration (API Key)
 
-3. Create a `config.ini` file in the root directory with your Together.ai API key:
-```ini
-[API]
-together_api_key = your_api_key_here
-```
+Credentials are resolved in the following priority order (never logged or printed):
 
-## Configuration
+1. Node `api_key` optional input (if non-empty)
+2. `TOGETHER_API_KEY` environment variable
+3. `.env` file in the custom node folder (**recommended**, git-ignored):
+   ```env
+   TOGETHER_API_KEY=your_api_key_here
+   ```
+4. `config.ini` in the custom node folder (copy from `config.ini.example`, git-ignored):
+   ```ini
+   [API]
+   TOGETHER_API_KEY = your_api_key_here
+   ```
 
-1. Get your API key from [Together.ai](https://together.ai)
-2. Copy the `config.ini.example` to `config.ini`
-3. Add your API key to the configuration file
+> **Important (Together AI Privacy Setting):** Black Forest Labs (`black-forest-labs/*`) and partner models on Together AI require enabling **Third-Party Data Sharing** in your Together AI account settings at `https://api.together.ai/settings/privacy`.
 
-## Usage
+## Available Nodes (`Together.ai` category)
 
-1. Start ComfyUI
-2. Find the "Together API Node" in the node browser
-3. Configure the parameters:
-   - Prompt: Your image generation prompt
-   - Negative Prompt: Elements to avoid in the generation
-   - Steps: Generation steps (1-100)
-   - Width: Image width (512-2048)
-   - Height: Image height (512-2048)
-   - Seed: Generation seed
-   - CFG: Guidance scale (0.0-20.0)
+| Node Display Name | Node ID | Purpose |
+|---|---|---|
+| **Flux 2 / Together Image (TOGETHER)** | `Flux2_TOGETHER` | Unified generator for FLUX.2, FLUX.1.1-pro, Kontext, Juggernaut FLUX, multi-reference images, batch `n`, and custom model IDs |
+| **Flux Kontext Edit (TOGETHER)** | `FluxKontext_TOGETHER` | Image-to-image / context-aware editing with FLUX.1 Kontext & FLUX.2 |
+| **Flux Pro 1.1 (TOGETHER)** | `FluxPro11_TOGETHER` | Legacy-compatible node targeting `black-forest-labs/FLUX.1.1-pro` |
+| **Flux Dev (TOGETHER)** | `FluxDev_TOGETHER` | Legacy-compatible node targeting `black-forest-labs/FLUX.2-dev` |
+| **Flux Pro (TOGETHER)** | `FluxPro_TOGETHER` | Legacy-compatible node targeting `black-forest-labs/FLUX.2-pro` |
 
-For detailed usage instructions, see [USAGE.md](USAGE.md)
-
-## Parameters
-
-| Parameter | Type | Range | Default | Description |
-|-----------|------|--------|---------|-------------|
-| prompt | string | - | "" | Main generation prompt |
-| negative_prompt | string | - | "" | Elements to avoid |
-| steps | integer | 1-100 | 20 | Number of generation steps |
-| width | integer | 512-2048 | 1024 | Image width |
-| height | integer | 512-2048 | 1024 | Image height |
-| seed | integer | 0-MAX_INT | 0 | Generation seed |
-| cfg | float | 0.0-20.0 | 7.0 | Guidance scale |
+For detailed parameter notes and troubleshooting, see [USAGE.md](USAGE.md).
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) file for details.
+MIT License — see [LICENSE](LICENSE).
 
 ## Credits
 
-- This project is inspired by and adapted from [ComfyUI-FLUX-BFL-API](https://github.com/gelasdev/ComfyUI-FLUX-BFL-API)
-- Together.ai for providing the FLUX API
-- ComfyUI team for the amazing framework
-
-## Author
-
-Created by [BZcreativ](https://github.com/BZcreativ)
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## Example
-![image](https://github.com/BZcreativ/ComfyUI-FLUX-TOGETHER-API/blob/master/nodes.png)
+- Inspired by [ComfyUI-FLUX-BFL-API](https://github.com/gelasdev/ComfyUI-FLUX-BFL-API)
+- Created by [BZcreativ](https://github.com/BZcreativ)

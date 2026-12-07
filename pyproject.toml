@@ -1,0 +1,28 @@
+[project]
+name = "comfyui-flux-together-api"
+description = "ComfyUI custom nodes for Together.ai's FLUX image generation and editing models (FLUX.2 Pro/Dev/Flex/Max, FLUX.1.1 Pro, FLUX.1 Kontext, RunDiffusion Juggernaut FLUX) with dual ComfyUI V1/V3 and Together SDK v1/v2/v3 compatibility."
+version = "2.0.0"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.31.0",
+    "Pillow>=10.0.0",
+    "numpy>=1.24.0",
+    "together>=1.3.3",
+    "tenacity>=8.2.0",
+]
+
+[project.urls]
+Repository = "https://github.com/BZcreativ/ComfyUI-FLUX-TOGETHER-API"
+# Used by Comfy Registry https://comfyregistry.org
+
+[tool.comfy]
+# Set your Comfy Registry PublisherId before publishing (https://registry.comfy.org)
+PublisherId = ""
+DisplayName = "ComfyUI-FLUX-TOGETHER-API"
+Icon = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+

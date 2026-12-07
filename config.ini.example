@@ -1,2 +1,4 @@
 [API]
-together_api_key = your_api_key_here
+TOGETHER_API_KEY = your_api_key_here
+# Optional custom endpoint:
+# BASE_URL = https://api.together.xyz/v1

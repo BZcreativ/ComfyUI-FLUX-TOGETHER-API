@@ -8,9 +8,10 @@ ehthumbs.db
 # Ignore Node.js dependencies
 node_modules/
 
-# Ignore Python cache files
+# Ignore Python cache & test artifacts
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
 # Ignore Java build directories
 /bin/
@@ -20,8 +21,10 @@ __pycache__/
 # Ignore log files
 *.log
 
-# Ignore environment variables file
+# Ignore environment & private credential files (NEVER commit secrets)
 .env
+.env.*
+config.ini
 
 # Ignore compiled files
 *.o
@@ -33,6 +36,7 @@ __pycache__/
 *.sublime-project
 *.sublime-workspace
 
-# Ignore temporary files
+# Ignore temporary files & folders
 *.tmp
 *.temp
+temp/

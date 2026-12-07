@@ -1,129 +1,49 @@
-# ComfyUI Together.ai FLUX API Node Usage Guide
+# ComfyUI Together.ai FLUX API Nodes — Usage Guide
 
 ## Setup
 
-1. Ensure you have a Together.ai account and API key
-2. Configure your API key in `config.ini`
-3. Install all required dependencies
+1. Obtain an API key from [Together.ai](https://api.together.ai).
+2. If you plan to use Black Forest Labs (`black-forest-labs/*`) or RunDiffusion partner models, enable **Third-Party Data Sharing** at `https://api.together.ai/settings/privacy`.
+3. Configure your API key using **one** of these methods (highest priority first):
+   - Set the `TOGETHER_API_KEY` environment variable, **or**
+   - Create a `.env` file in `ComfyUI/custom_nodes/ComfyUI-FLUX-TOGETHER-API/.env`:
+     ```env
+     TOGETHER_API_KEY=your_api_key_here
+     ```
+   - Or copy `config.ini.example` to `config.ini` and set `TOGETHER_API_KEY` (both `.env` and `config.ini` are in `.gitignore`).
 
-## Node Configuration
+## Nodes
 
-### Input Parameters
+### 1. Flux 2 / Together Image (TOGETHER) — Recommended for New Workflows
+- **model**: Choose any active Together FLUX model (`FLUX.2-pro`, `FLUX.2-dev`, `FLUX.2-flex`, `FLUX.2-max`, `FLUX.1.1-pro`, `FLUX.1-kontext-pro`, `FLUX.1-kontext-max`, `Juggernaut-pro-flux`, `Juggernaut-Lightning-Flux`).
+- **prompt**: Multiline text prompt.
+- **width / height**: 256–1920 in steps of 16 (FLUX.1.1-pro requires multiples of 32).
+- **steps**: 1–50 (automatically forwarded only for models that support step control, such as `FLUX.2-dev`, `FLUX.2-flex`, Kontext, and Juggernaut).
+- **guidance**: 0.0–20.0 (forwarded for models supporting CFG/guidance).
+- **n**: Number of images to return as a ComfyUI image batch (`[N, H, W, 3]`).
+- **seed**: `-1` for random seed, or `0..2147483647` for reproducible results.
+- **disable_safety_checker**: Toggle Together's safety checker where supported.
+- **reference_image_1..4** *(optional)*: Connect ComfyUI `IMAGE` tensors for FLUX.2 multi-reference generation or Kontext editing.
+- **negative_prompt** *(optional)*: Used by models that support negative prompts (e.g. Juggernaut FLUX).
+- **custom_model** *(optional)*: Override the model dropdown with any Together AI image model ID.
+- **output_format** *(optional)*: `png` or `jpeg`.
+- **api_key** *(optional)*: Per-node API key override.
 
-#### Required Parameters:
-- **Prompt** (String)
-  - Your main generation prompt
-  - Supports multiline input
-  - Be specific and detailed for best results
+### 2. Flux Kontext Edit (TOGETHER)
+- **image**: Required input `IMAGE` to edit.
+- **prompt**: Describe the desired edit (e.g., *"change the background to a rainy neon Tokyo street"*).
+- **model**: Choose between `FLUX.1-kontext-pro`, `FLUX.1-kontext-max`, or `FLUX.2` variants.
+- **extra_reference_image** *(optional)*: Additional reference image for FLUX.2 multi-reference edits.
 
-- **Negative Prompt** (String)
-  - Elements you want to avoid in the generation
-  - Supports multiline input
-  - Leave empty if not needed
-
-- **Steps** (Integer)
-  - Range: 1-100
-  - Default: 20
-  - Higher values generally produce better quality but take longer
-  - Recommended range: 20-50 for most use cases
-
-- **Width** (Integer)
-  - Range: 512-2048
-  - Default: 1024
-  - Must be a multiple of 8
-  - Common values: 512, 768, 1024
-
-- **Height** (Integer)
-  - Range: 512-2048
-  - Default: 1024
-  - Must be a multiple of 8
-  - Common values: 512, 768, 1024
-
-- **Seed** (Integer)
-  - Range: 0 to max 64-bit integer
-  - Default: 0
-  - Use specific seeds to reproduce results
-  - 0 or -1 for random seed
-
-- **CFG (Guidance Scale)** (Float)
-  - Range: 0.0-20.0
-  - Default: 7.0
-  - Controls how closely the image follows the prompt
-  - Recommended range: 5.0-10.0
-
-### Output
-
-The node outputs a single image tensor compatible with other ComfyUI nodes.
-
-## Best Practices
-
-1. **Prompt Engineering**
-   - Be specific and detailed in your prompts
-   - Use descriptive adjectives
-   - Include style references when needed
-
-2. **Performance**
-   - Start with lower step counts (20-30) for testing
-   - Increase steps for final generations
-   - Use reasonable image dimensions (1024x1024 is standard)
-
-3. **Error Handling**
-   - Check console for error messages
-   - Verify API key is correctly configured
-   - Ensure parameters are within valid ranges
-
-## Common Workflows
-
-### Basic Image Generation
-1. Add Together API Node to workspace
-2. Connect to a Load Image node
-3. Configure prompt and basic parameters
-4. Execute workflow
-
-### Advanced Usage
-1. Combine with other ComfyUI nodes
-2. Use seed control for consistent results
-3. Experiment with guidance scale for style control
+### 3. Legacy Nodes (`FluxPro11_TOGETHER`, `FluxDev_TOGETHER`, `FluxPro_TOGETHER`)
+Preserved with identical node IDs and widget ordering so existing workflows (such as `workflows/workflow_together.json`) continue working:
+- `FluxPro11_TOGETHER` → `black-forest-labs/FLUX.1.1-pro` (`safety_tolerance` properly sent as integer `0..6`).
+- `FluxDev_TOGETHER` → `black-forest-labs/FLUX.2-dev` (replaces retired `FLUX.1-schnell-Free`).
+- `FluxPro_TOGETHER` → `black-forest-labs/FLUX.2-pro` (replaces retired `FLUX.1-pro`).
 
 ## Troubleshooting
 
-### Common Issues
-
-1. **API Key Errors**
-   - Verify key in config.ini
-   - Check API key validity
-   - Ensure proper formatting
-
-2. **Generation Errors**
-   - Verify parameter ranges
-   - Check prompt length
-   - Monitor API rate limits
-
-3. **Image Quality Issues**
-   - Adjust step count
-   - Modify guidance scale
-   - Refine prompt
-
-## Examples
-
-### Basic Prompt Example
-```
-A beautiful landscape with mountains and lakes, cinematic lighting, high detail
-```
-
-### Advanced Prompt Example
-```
-A stunning mountain landscape at sunset, volumetric lighting, 
-golden hour, ultra detailed, professional photography, 
-8k resolution, artistic composition
-```
-
-### Negative Prompt Example
-```
-blur, haze, low quality, distortion, bad composition, 
-oversaturated, unrealistic lighting
-```
-
-## Support
-
-For issues and feature requests, please use the GitHub issue tracker.
+- **`HTTP 403: third_party_data_sharing_blocked`**: Enable Third-Party Data Sharing at `https://api.together.ai/settings/privacy`.
+- **`HTTP 401: authentication failed`**: Verify your key in `.env`, `TOGETHER_API_KEY`, or `config.ini`.
+- **Dimension error**: Ensure `width` and `height` are multiples of 16 (or 32 for `FLUX.1.1-pro`).
+- **Together SDK versions**: Works with both `together` 1.x (e.g. `1.5.21`) and `together` 2.x/3.x (`3.6.0+`), and automatically falls back to direct HTTP via `requests` if the `together` SDK is absent.
