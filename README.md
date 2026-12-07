@@ -67,6 +67,28 @@ Credentials are resolved in the following priority order (never logged or printe
 
 For detailed parameter notes and troubleshooting, see [USAGE.md](USAGE.md).
 
+## Version History
+
+### v2.0.0 — Modern FLUX.2 / Kontext, ComfyUI V1+V3 & Together SDK v1–v3
+- **New Models & Nodes**:
+  - Added **Flux 2 / Together Image (`Flux2_TOGETHER`)** supporting `black-forest-labs/FLUX.2-pro`, `FLUX.2-dev`, `FLUX.2-flex`, `FLUX.2-max`, `FLUX.1.1-pro`, `FLUX.1-kontext-pro`, `FLUX.1-kontext-max`, `RunDiffusion/Juggernaut-pro-flux`, `Rundiffusion/Juggernaut-Lightning-Flux`, up to 4 reference images, batch generation (`n`), and a `custom_model` override.
+  - Added **Flux Kontext Edit (`FluxKontext_TOGETHER`)** for context-aware image editing with FLUX.1 Kontext and FLUX.2.
+- **Full Old & New Compatibility**:
+  - Dual **ComfyUI V3** (`comfy_entrypoint` / `io.ComfyNode`) and automatic **ComfyUI V1** (`NODE_CLASS_MAPPINGS`) support.
+  - Preserved legacy node IDs and widget ordering (`FluxPro11_TOGETHER`, `FluxDev_TOGETHER`, `FluxPro_TOGETHER`) and remapped retired FLUX.1 serverless endpoints (`FLUX.1-schnell-Free`, `FLUX.1-pro`) to active FLUX.2 successors (`FLUX.2-dev`, `FLUX.2-pro`).
+  - Multi-version **Together Python SDK** adapter (`1.x`, `2.x`, `3.x`) plus direct HTTP (`requests`) fallback.
+- **Bug Fixes & Security**:
+  - Fixed `#5`: `safety_tolerance` is now coerced to an integer (`0..6`) instead of a string.
+  - Fixed `#1`: removed obsolete `configparser` PyPI backport, added lazy client initialization, and added REST fallback to prevent import failures.
+  - Fixed `#2`: added image-to-image / multi-reference editing via FLUX.1 Kontext and FLUX.2.
+  - Fixed `guidance` parameter naming, SDK v1 default `steps=20` injection on models that disallow `steps`, `prompt_upsampling` filtering per model, transient-only retry handling, RGB conversion, and actionable UI error reporting (no silent black images or base64 console spam).
+  - Untracked `config.ini`, added `.env` / `config.ini` / `temp/` to `.gitignore`, and prioritized `.env` and `TOGETHER_API_KEY` without overwriting real keys with placeholders.
+  - Added cleaned `pyproject.toml` for Comfy Registry (superseding `#3`) and automated test suite (`tests/test_together_nodes.py`).
+
+### v1.0.0 — Initial Release (Oct–Nov 2024)
+- Initial ComfyUI custom nodes (`FluxPro11_TOGETHER`, `FluxDev_TOGETHER`, `FluxPro_TOGETHER`) with sample workflow (`workflows/workflow_together.json`).
+- Added `together` and `tenacity` dependencies to `requirements.txt`.
+
 ## License
 
 MIT License — see [LICENSE](LICENSE).
